@@ -20,7 +20,7 @@ cache_lock = Lock()
 
 HEADERS = {
     "User-Agent": (
-        "SiddhuWeather/2.0 "
+        "LiveWeather/2.0 "
         "(https://thallam-siddhu.github.io/smart-weather/)"
     ),
     "Accept": "application/json",
@@ -1124,8 +1124,8 @@ def location():
 @app.route("/manifest.json")
 def manifest():
     manifest_data = {
-        "name": "Siddhu Weather",
-        "short_name": "Siddhu Weather",
+        "name": "Live Weather",
+        "short_name": "Live Weather",
         "description": (
             "Live weather information and "
             "location-based forecasts."
@@ -1163,7 +1163,7 @@ def manifest():
 @app.route("/service-worker.js")
 def service_worker():
     service_worker_code = r"""
-const CACHE_NAME = "siddhu-weather-v3";
+const CACHE_NAME = "live-weather-v3";
 
 const APP_SHELL = [
     "/",
@@ -1256,7 +1256,7 @@ self.addEventListener("fetch", event => {
 @app.route("/health")
 def health():
     return jsonify({
-        "status": "Siddhu Weather is running",
+        "status": "Live Weather is running",
         "success": True
     })
 
