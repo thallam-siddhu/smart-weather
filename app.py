@@ -155,7 +155,8 @@ def open_meteo_params(lat, lon):
             "snowfall,"
             "weather_code,"
             "cloud_cover,"
-            "wind_speed_10m"
+            "wind_speed_10m,"
+            "is_day"
         ),
 
         "daily": (
@@ -357,6 +358,9 @@ def build_open_meteo_response(data, lat, lon):
             "snowfall": hourly.get("snowfall", []),
             "weather_code": hourly.get(
                 "weather_code", []
+            ),
+            "is_day": hourly.get(
+                "is_day", []
             ),
             "cloud_cover": hourly.get(
                 "cloud_cover", []
