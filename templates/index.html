@@ -868,6 +868,24 @@
 
             background: rgba(255,255,255,0.055);
             border: 1px solid rgba(255,255,255,0.06);
+            cursor: pointer;
+            transition: border-color .2s ease, background .2s ease, transform .2s ease;
+        }
+
+        .forecast-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(125, 211, 252, 0.45);
+        }
+
+        .forecast-card.selected {
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(125, 211, 252, 0.75);
+            box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.12);
+        }
+
+        .forecast-card:focus-visible {
+            outline: 2px solid #7dd3fc;
+            outline-offset: 3px;
         }
 
         .forecast-day {
@@ -1360,6 +1378,124 @@
                 height: 205px;
             }
         }
+
+
+
+        /* =========================================================
+           EXTRA COMPACT LAYOUT
+        ========================================================= */
+        .details-grid { gap: 6px; }
+        .detail-box { padding: 7px 5px; border-radius: 11px; }
+        .detail-icon { font-size: 15px; margin-bottom: 2px; }
+        .detail-title { font-size: 9px; margin-bottom: 2px; }
+        .detail-value { font-size: 12px; }
+        .sun-grid { gap: 6px; margin-top: 6px; }
+        .sun-box { padding: 8px 6px; border-radius: 11px; }
+        .sun-box .sun-label { font-size: 9px; margin-bottom: 2px; }
+        .sun-box strong { font-size: 12px; }
+        .weather-card { padding-bottom: 12px; }
+        .section { margin-top: 16px; }
+
+        /* Put the map close control below the mobile safe area/header. */
+        @media (max-width: 600px) {
+            .map-section.map-fullscreen .map-close-btn {
+                top: calc(env(safe-area-inset-top, 0px) + 82px);
+                right: 14px;
+                width: 40px;
+                height: 40px;
+            }
+            .map-section.map-fullscreen .section-header {
+                top: calc(env(safe-area-inset-top, 0px) + 10px);
+                left: 10px;
+                right: 10px;
+                padding: 10px 12px;
+            }
+            .details-grid { gap: 5px; }
+            .detail-box { padding: 6px 4px; }
+            .detail-icon { font-size: 14px; }
+            .detail-title { font-size: 8px; }
+            .detail-value { font-size: 11px; }
+            .sun-box { padding: 7px 5px; }
+        }
+
+        /* =========================================================
+           PREMIUM COMPACT WEATHER DETAILS + SELECTED DAY PANEL
+        ========================================================= */
+        .details-grid {
+            gap: 8px;
+        }
+
+        .detail-box {
+            padding: 10px 7px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, rgba(28, 47, 72, .82), rgba(14, 27, 45, .88));
+            border: 1px solid rgba(148, 190, 224, .14);
+            box-shadow: 0 5px 16px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255,255,255,.035);
+        }
+
+        .detail-icon {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .detail-title {
+            color: #9aafc5;
+            font-size: 10px;
+            margin-bottom: 3px;
+            letter-spacing: .2px;
+        }
+
+        .detail-value {
+            color: #f1f7ff;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .sun-box {
+            padding: 10px 9px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, rgba(27, 48, 72, .72), rgba(13, 27, 45, .82));
+            border: 1px solid rgba(148, 190, 224, .13);
+        }
+
+        .forecast-card {
+            background: linear-gradient(155deg, rgba(28, 49, 74, .78), rgba(13, 27, 45, .9));
+            border: 1px solid rgba(148, 190, 224, .13);
+            box-shadow: 0 5px 16px rgba(0,0,0,.10);
+        }
+
+        .forecast-card.selected {
+            background: linear-gradient(155deg, rgba(14, 116, 144, .34), rgba(15, 36, 58, .96));
+            border-color: rgba(103, 232, 249, .72);
+            box-shadow: 0 0 0 1px rgba(103,232,249,.12), 0 8px 22px rgba(8,145,178,.14);
+        }
+
+        .selected-day-section[hidden] {
+            display: none !important;
+        }
+
+        .selected-day-section {
+            animation: selectedDayReveal .28s ease both;
+        }
+
+        @keyframes selectedDayReveal {
+            from { opacity: 0; transform: translateY(9px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .selected-day-section .hourly-card {
+            background: linear-gradient(155deg, rgba(28, 49, 74, .82), rgba(13, 27, 45, .94));
+            border: 1px solid rgba(148, 190, 224, .15);
+        }
+
+        @media (max-width: 600px) {
+            .detail-box { padding: 9px 6px; border-radius: 12px; }
+            .detail-icon { font-size: 17px; }
+            .detail-title { font-size: 9px; }
+            .detail-value { font-size: 13px; }
+            .sun-box { padding: 9px 7px; }
+        }
+
     </style>
 </head>
 
@@ -1796,7 +1932,7 @@
                 Hourly Forecast
             </div>
 
-            <div class="section-subtitle">
+            <div id="hourlySubtitle" class="section-subtitle">
                 Next hours
             </div>
 
@@ -1845,6 +1981,21 @@
 
         </div>
 
+    </section>
+
+
+    <!-- =====================================================
+         SELECTED DAY HOURLY DETAILS
+    ====================================================== -->
+
+    <section class="section selected-day-section" id="selectedDaySection" hidden>
+        <div class="section-header">
+            <div class="section-title" id="selectedDayTitle">Selected day</div>
+            <div class="section-subtitle">Full day · 12:00 AM – 11:00 PM</div>
+        </div>
+        <div id="selectedDayHourly" class="hourly-scroll">
+            <div class="empty-state">Select a day to view its hourly forecast</div>
+        </div>
     </section>
 
 
@@ -1927,6 +2078,10 @@
     let currentLon = null;
 
     let weatherRequestId = 0;
+
+    // Keep today's hourly forecast separate from the selected-day details.
+    let activeHourlyData = null;
+    let selectedForecastDate = null;
 
 
     /* =========================================================
@@ -2138,9 +2293,11 @@
             }
 
             return date.toLocaleTimeString(
-                [],
+                "en-IN",
                 {
-                    hour: "numeric"
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true
                 }
             );
 
@@ -2417,12 +2574,12 @@
             data.weather_code ??
             null;
 
-        const info = weatherInfo(code);
+        const info = hourlyWeatherInfo(code, current.is_day);
 
         $("weatherIcon").textContent =
-            current.icon ||
-            data.icon ||
-            info.icon;
+            (current.is_day === 0 || current.is_day === false)
+                ? info.icon
+                : (current.icon || data.icon || info.icon);
 
         $("condition").textContent =
             current.condition ||
@@ -2660,6 +2817,13 @@
            HOURLY
         ----------------------------------------- */
 
+        activeHourlyData = hourly;
+
+        // Reset selection when a different location/weather response loads.
+        selectedForecastDate = null;
+        const selectedPanel = $("selectedDaySection");
+        if (selectedPanel) selectedPanel.hidden = true;
+
         displayHourly(hourly);
 
 
@@ -2784,110 +2948,130 @@
        HOURLY FORECAST
     ========================================================= */
 
-    function displayHourly(hourly) {
+    function hourlyWeatherInfo(code, isDay) {
+
+        const info = weatherInfo(code);
+        const c = Number(code);
+        const daylight = Number(isDay) === 1 || isDay === true;
+
+        // Open-Meteo's is_day value is based on the forecast location,
+        // so this does not depend on the laptop or phone clock.
+        if (!daylight) {
+            if (c === 0) return { ...info, icon: "🌙" };
+            if (c === 1) return { ...info, icon: "🌙" };
+            if (c === 2) return { ...info, icon: "☁️🌙" };
+            if (c === 3) return { ...info, icon: "☁️" };
+            if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(c)) {
+                return { ...info, icon: c >= 80 ? "🌧️" : "🌧️" };
+            }
+        }
+
+        return info;
+    }
+
+
+    function displayHourly(hourly, dateToShow = null) {
 
         const container = $("hourly");
+        const subtitle = $("hourlySubtitle");
 
         container.innerHTML = "";
 
-        if (
-            !hourly ||
-            !Array.isArray(hourly.time)
-        ) {
-            container.innerHTML =
-                `<div class="empty-state">
-                    Hourly forecast unavailable
-                 </div>`;
-
+        if (!hourly || !Array.isArray(hourly.time) || hourly.time.length === 0) {
+            container.innerHTML = `<div class="empty-state">Hourly forecast unavailable</div>`;
+            if (subtitle) subtitle.textContent = "Hourly details unavailable";
             return;
         }
 
-        const times =
-            hourly.time;
+        const times = hourly.time;
+        const temperatures = hourly.temperature_2m || hourly.temperature || [];
+        const codes = hourly.weather_code || hourly.weathercode || [];
+        const rain = hourly.precipitation_probability || hourly.rain_probability || [];
+        const daylight = hourly.is_day || [];
 
-        const temperatures =
-            hourly.temperature_2m ||
-            hourly.temperature ||
-            [];
+        const now = new Date();
+        const todayKey = now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+        const targetDate = todayKey;
+        const showingSelectedDay = false;
 
-        const codes =
-            hourly.weather_code ||
-            hourly.weathercode ||
-            [];
-
-        const rain =
-            hourly.precipitation_probability ||
-            [];
-
-        const start =
-            new Date();
+        if (subtitle) subtitle.textContent = "Today's upcoming hours";
 
         let count = 0;
+        const maxCards = 12;
 
-        for (
-            let i = 0;
-            i < times.length && count < 12;
-            i++
-        ) {
+        for (let i = 0; i < times.length && count < maxCards; i++) {
+            const dateKey = String(times[i]).slice(0, 10);
+            if (dateKey !== targetDate) continue;
 
-            const date =
-                new Date(times[i]);
+            const date = new Date(times[i]);
+            if (Number.isNaN(date.getTime())) continue;
+            if (!showingSelectedDay && date < now) continue;
 
-            if (
-                Number.isNaN(date.getTime())
-            ) {
-                continue;
-            }
-
-            if (date < start) {
-                continue;
-            }
-
-            const info =
-                weatherInfo(codes[i]);
-
-            const temp =
-                temperatures[i];
-
-            const rainValue =
-                rain[i];
-
-            const card =
-                document.createElement("div");
-
-            card.className =
-                "hourly-card";
+            const info = hourlyWeatherInfo(codes[i], daylight[i]);
+            const temp = temperatures[i];
+            const rainValue = rain[i];
+            const card = document.createElement("div");
+            card.className = "hourly-card";
 
             card.innerHTML = `
-
-                <div class="hour-time">
-                    ${count === 0 ? "Now" : formatHour(times[i])}
-                </div>
-
-                <div class="hour-icon">
-                    ${info.icon}
-                </div>
-
-                <div class="hour-temp">
-                    ${temp !== undefined ? number(temp) + "°" : "--"}
-                </div>
-
-                <div class="hour-rain">
-                    ${rainValue !== undefined ? number(rainValue) + "%" : "--"}
-                </div>
+                <div class="hour-time">${!showingSelectedDay && count === 0 ? "Now" : formatHour(times[i])}</div>
+                <div class="hour-icon">${info.icon}</div>
+                <div class="hour-temp">${temp !== undefined && temp !== null ? number(temp) + "°" : "--"}</div>
+                <div class="hour-rain">${rainValue !== undefined && rainValue !== null ? number(rainValue) + "%" : "--"}</div>
             `;
-
             container.appendChild(card);
-
             count++;
         }
 
         if (count === 0) {
+            container.innerHTML = `<div class="empty-state">Hourly forecast unavailable for this day</div>`;
+        }
+    }
 
-            container.innerHTML =
-                `<div class="empty-state">
-                    Hourly forecast unavailable
-                 </div>`;
+    /* =========================================================
+       SELECTED DAY HOURLY FORECAST (SEPARATE FROM TODAY)
+    ========================================================= */
+
+    function displaySelectedDayHourly(hourly, targetDate) {
+        const section = $("selectedDaySection");
+        const container = $("selectedDayHourly");
+        const title = $("selectedDayTitle");
+
+        if (!section || !container || !hourly || !Array.isArray(hourly.time)) return;
+
+        section.hidden = false;
+        const labelDate = new Date(targetDate + "T12:00:00");
+        title.textContent = labelDate.toLocaleDateString([], {
+            weekday: "long", month: "short", day: "numeric"
+        }) + " · Hourly forecast";
+
+        container.innerHTML = "";
+        const temperatures = hourly.temperature_2m || hourly.temperature || [];
+        const codes = hourly.weather_code || hourly.weathercode || [];
+        const rain = hourly.precipitation_probability || hourly.rain_probability || [];
+        const daylight = hourly.is_day || [];
+        let count = 0;
+        const maxCards = 24;
+
+        for (let i = 0; i < hourly.time.length && count < maxCards; i++) {
+            if (String(hourly.time[i]).slice(0, 10) !== targetDate) continue;
+            const info = hourlyWeatherInfo(codes[i], daylight[i]);
+            const card = document.createElement("div");
+            card.className = "hourly-card";
+            card.innerHTML = `
+                <div class="hour-time">${formatHour(hourly.time[i])}</div>
+                <div class="hour-icon">${info.icon}</div>
+                <div class="hour-temp">${temperatures[i] !== undefined && temperatures[i] !== null ? number(temperatures[i]) + "°" : "--"}</div>
+                <div class="hour-rain">${rain[i] !== undefined && rain[i] !== null ? number(rain[i]) + "%" : "--"}</div>
+            `;
+            container.appendChild(card);
+            count++;
+        }
+
+        if (!count) {
+            container.innerHTML = `<div class="empty-state">Hourly forecast unavailable for this day</div>`;
         }
     }
 
@@ -2898,135 +3082,78 @@
 
     function displayForecast(daily) {
 
-        const container =
-            $("forecast");
-
+        const container = $("forecast");
         container.innerHTML = "";
 
-        /*
-           The backend now returns daily forecast data in the
-           Open-Meteo-style object format:
-
-               {
-                   time: [],
-                   temperature_2m_max: [],
-                   temperature_2m_min: [],
-                   weather_code: [],
-                   precipitation_probability_max: []
-               }
-
-           Older cached/fallback responses may still contain an
-           array of day objects, so normalize that format too.
-        */
+        // Normalize older cached responses that used an array of day objects.
         if (Array.isArray(daily)) {
             daily = {
                 time: daily.map(day => day?.date),
-                temperature_2m_max: daily.map(
-                    day => day?.temperature_max
-                ),
-                temperature_2m_min: daily.map(
-                    day => day?.temperature_min
-                ),
-                weather_code: daily.map(
-                    day => day?.weather_code
-                ),
-                precipitation_probability_max: daily.map(
-                    day => day?.rain_probability
-                )
+                temperature_2m_max: daily.map(day => day?.temperature_max),
+                temperature_2m_min: daily.map(day => day?.temperature_min),
+                weather_code: daily.map(day => day?.weather_code),
+                precipitation_probability_max: daily.map(day => day?.rain_probability)
             };
         }
 
-        if (
-            !daily ||
-            !Array.isArray(daily.time) ||
-            daily.time.length === 0
-        ) {
-            container.innerHTML =
-                `<div class="empty-state">
-                    7-day forecast unavailable
-                 </div>`;
-
+        if (!daily || !Array.isArray(daily.time) || daily.time.length === 0) {
+            container.innerHTML = `<div class="empty-state">7-day forecast unavailable</div>`;
             return;
         }
 
-        const times =
-            daily.time;
+        const times = daily.time;
+        const max = daily.temperature_2m_max || daily.temperature_max || [];
+        const min = daily.temperature_2m_min || daily.temperature_min || [];
+        const codes = daily.weather_code || daily.weathercode || [];
+        const rain = daily.precipitation_probability_max || [];
 
-        const max =
-            daily.temperature_2m_max ||
-            daily.temperature_max ||
-            [];
+        const today = new Date();
+        const todayKey = today.getFullYear() + "-" +
+            String(today.getMonth() + 1).padStart(2, "0") + "-" +
+            String(today.getDate()).padStart(2, "0");
 
-        const min =
-            daily.temperature_2m_min ||
-            daily.temperature_min ||
-            [];
+        if (selectedForecastDate && !times.includes(selectedForecastDate)) {
+            selectedForecastDate = null;
+        }
 
-        const codes =
-            daily.weather_code ||
-            daily.weathercode ||
-            [];
+        times.forEach((date, index) => {
+            const info = weatherInfo(codes[index]);
+            const card = document.createElement("div");
+            card.className = "forecast-card" + (date === selectedForecastDate ? " selected" : "");
+            card.setAttribute("role", "button");
+            card.setAttribute("tabindex", "0");
+            card.setAttribute("aria-pressed", date === selectedForecastDate ? "true" : "false");
+            card.setAttribute("aria-label", `Show hourly forecast for ${date}`);
 
-        const rain =
-            daily.precipitation_probability_max ||
-            [];
+            card.innerHTML = `
+                <div class="forecast-day">${formatDay(date, index)}</div>
+                <div class="forecast-icon">${info.icon}</div>
+                <div class="forecast-temp">
+                    ${max[index] !== undefined && max[index] !== null ? number(max[index]) + "°" : "--"}
+                    <span class="forecast-low">${min[index] !== undefined && min[index] !== null ? " / " + number(min[index]) + "°" : ""}</span>
+                </div>
+                <div class="forecast-rain">${rain[index] !== undefined && rain[index] !== null ? "💧 " + number(rain[index]) + "%" : "--"}</div>
+            `;
 
-        times.forEach(
-            (date, index) => {
+            const selectDay = () => {
+                selectedForecastDate = date;
+                displayForecast(daily);
+                displaySelectedDayHourly(activeHourlyData, date);
+                $("selectedDaySection").scrollIntoView({ behavior: "smooth", block: "center" });
+            };
 
-                const info =
-                    weatherInfo(codes[index]);
+            card.addEventListener("click", selectDay);
+            card.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    selectDay();
+                }
+            });
 
-                const card =
-                    document.createElement("div");
+            container.appendChild(card);
+        });
 
-                card.className =
-                    "forecast-card";
-
-                card.innerHTML = `
-
-                    <div class="forecast-day">
-                        ${formatDay(date, index)}
-                    </div>
-
-                    <div class="forecast-icon">
-                        ${info.icon}
-                    </div>
-
-                    <div class="forecast-temp">
-
-                        ${max[index] !== undefined
-                            ? number(max[index]) + "°"
-                            : "--"}
-
-                        <span class="forecast-low">
-
-                            ${
-                                min[index] !== undefined
-                                    ? " / " + number(min[index]) + "°"
-                                    : ""
-                            }
-
-                        </span>
-
-                    </div>
-
-                    <div class="forecast-rain">
-
-                        ${
-                            rain[index] !== undefined
-                                ? "💧 " + number(rain[index]) + "%"
-                                : "--"
-                        }
-
-                    </div>
-                `;
-
-                container.appendChild(card);
-            }
-        );
     }
-
 
     /* =========================================================
        MAP
@@ -3582,11 +3709,11 @@
             },
 
             {
-                enableHighAccuracy: true,
-
-                timeout: 30000,
-
-                maximumAge: 0
+                // Network-assisted location is usually faster on phones.
+                // Reuse a recent location instead of waiting for a fresh GPS fix.
+                enableHighAccuracy: false,
+                timeout: 12000,
+                maximumAge: 120000
             }
         );
     }
